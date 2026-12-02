@@ -4,6 +4,7 @@ from datetime import datetime
 
 
 
+
 def overlaps(start1: datetime, end1: datetime, start2: datetime, end2: datetime) -> bool:
     return not (end1 <= start2 or end2 <= start1)
 
@@ -20,4 +21,18 @@ class Schedule:
 
     def total_price(self) -> float:
         return sum(booking.service.price for booking in self.bookings)
+
+    @property
+    def is_empty(self) -> bool:
+        return not bool(self.bookings)
+
+    def find(self, client: str) -> Booking | None:
+        for booking in self.bookings:
+            if booking.client == client:
+                return booking
+        return None
+
+    def sorted_bookings(self):
+        return sorted(self.bookings, key=lambda booking: booking.start)
+
 
