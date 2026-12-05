@@ -47,11 +47,9 @@ class Booking:
 
     @classmethod
     def from_dict(cls, data: dict) -> "Booking":
-        return cls (
+        return cls(
             data["client"],
             Service.from_dict(data["service"]),
             datetime.fromisoformat(data["start"]),
         )
-
-
 
