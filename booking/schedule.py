@@ -1,6 +1,10 @@
 from dataclasses import dataclass, field
 from booking.models import Booking
 from datetime import datetime
+import json
+from pathlib import Path
+
+DEFAULT_FILE = Path(__file__).resolve().parent / "schedule.json"
 
 
 def overlaps(start1: datetime, end1: datetime, start2: datetime, end2: datetime) -> bool:
@@ -12,7 +16,7 @@ class Schedule:
     MAX_BOOKINGS = 5
     bookings: list[Booking] = field(default_factory=list)
 
-    def add(self, booking: Booking) ->None:
+    def add(self, booking: Booking) -> None:
         if len(self.bookings) >= self.MAX_BOOKINGS:
             raise ValueError("Schedule is full")
         for existing in self.bookings:
@@ -36,7 +40,7 @@ class Schedule:
     def sorted_bookings(self) -> list[Booking]:
         return sorted(self.bookings, key=lambda booking: booking.start)
 
-    def clients(self) ->list[str]:
+    def clients(self) -> list[str]:
         names = set()
         for booking in self.bookings:
             names.add(booking.client)
@@ -48,4 +52,18 @@ class Schedule:
             counts[booking.client] = counts.get(booking.client, 0) + 1
         return counts
 
+    def save(self, path: Path) -> None:
+        rows = []
+        for booking in self.bookings:
+            rows.append(booking.to_dict())
+        with open(path, "w") as f:
+            json.dump(rows, f)
 
+    @classmethod
+    def load(cls, path: Path) -> "Schedule":
+        with open(path) as f:
+            rows = json.load(f)
+        schedule = cls()
+        for row in rows:
+            schedule.add(Booking.from_dict(row))
+        return schedule

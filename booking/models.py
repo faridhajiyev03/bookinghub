@@ -20,6 +20,9 @@ class Service:
     def from_dict(cls, data: dict) -> "Service":
         return cls(data["name"], data["price"], data["duration"])
 
+    def to_dict(self) -> dict:
+        return {"name": self.name, "price": self.price, "duration": self.duration}
+
     def format_duration(self) -> str:
         hours = self.duration // 60
         minutes = self.duration % 60
@@ -34,3 +37,21 @@ class Booking:
 
     def end_time(self) -> datetime:
         return self.start + timedelta(minutes=self.service.duration)
+
+    def to_dict(self) -> dict:
+        return {
+            "client": self.client,
+            "service": self.service.to_dict(),
+            "start": self.start.isoformat(),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Booking":
+        return cls (
+            data["client"],
+            Service.from_dict(data["service"]),
+            datetime.fromisoformat(data["start"]),
+        )
+
+
+
