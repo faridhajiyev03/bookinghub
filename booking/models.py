@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+
 @dataclass(frozen=True)
 class Service:
     name: str
@@ -24,6 +25,7 @@ class Service:
         minutes = self.duration % 60
         return f"{hours}h {minutes}m"
 
+
 @dataclass(frozen=True)
 class Booking:
     client: str
@@ -32,7 +34,3 @@ class Booking:
 
     def end_time(self) -> datetime:
         return self.start + timedelta(minutes=self.service.duration)
-
-
-
-
