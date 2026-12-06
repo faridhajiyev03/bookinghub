@@ -3,6 +3,8 @@ from booking.models import Booking
 from datetime import datetime
 import json
 from pathlib import Path
+import copy
+
 
 DEFAULT_FILE = Path(__file__).resolve().parent / "schedule.json"
 
@@ -67,3 +69,24 @@ class Schedule:
         for row in rows:
             schedule.add(Booking.from_dict(row))
         return schedule
+
+    def snapshot(self) -> "Schedule":
+        return copy.deepcopy(self)
+
+    def combined_with(self, other: "Schedule") -> list[Booking]:
+        result = list(self.bookings)
+        result.extend(other.bookings)
+        return result
+
+    def sort_in_place(self):
+        self.bookings.sort(key=lambda booking: booking.start)
+
+    def has_client(self, client: str) -> bool:
+         name = client.strip().title()
+         return self.find(name) is not None
+
+    def summary_json(self) -> str:
+        first = self.sorted_bookings()[0].client if self.bookings else None
+        return json.dumps({"total": len(self.bookings),
+                           "is_empty": self.is_empty,
+                           "first_client": first})
