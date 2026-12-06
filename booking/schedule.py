@@ -82,8 +82,8 @@ class Schedule:
         self.bookings.sort(key=lambda booking: booking.start)
 
     def has_client(self, client: str) -> bool:
-         name = client.strip().title()
-         return self.find(name) is not None
+        name = client.strip().title()
+        return self.find(name) is not None
 
     def summary_json(self) -> str:
         first = self.sorted_bookings()[0].client if self.bookings else None
