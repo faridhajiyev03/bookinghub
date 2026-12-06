@@ -28,6 +28,9 @@ class Service:
         minutes = self.duration % 60
         return f"{hours}h {minutes}m"
 
+    def price_with_growth(self, years: int) -> float:
+        return round(self.price * 1.1 ** years, 2)
+
 
 @dataclass(frozen=True)
 class Booking:
@@ -47,11 +50,8 @@ class Booking:
 
     @classmethod
     def from_dict(cls, data: dict) -> "Booking":
-        return cls (
+        return cls(
             data["client"],
             Service.from_dict(data["service"]),
             datetime.fromisoformat(data["start"]),
         )
-
-
-
