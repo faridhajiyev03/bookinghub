@@ -78,7 +78,7 @@ class Schedule:
         result.extend(other.bookings)
         return result
 
-    def sort_in_place(self):
+    def sort_in_place(self) -> None:
         self.bookings.sort(key=lambda booking: booking.start)
 
     def has_client(self, client: str) -> bool:
